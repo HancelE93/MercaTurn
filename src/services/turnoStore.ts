@@ -132,9 +132,13 @@ async function syncWithBackend(): Promise<void> {
 function initSocket() {
   if (typeof window === "undefined" || socket) return;
   try {
+    const defaultHost =
+      typeof window !== "undefined" && window.location.hostname
+        ? window.location.hostname
+        : "localhost";
     const socketUrl =
       (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_SOCKET_URL) ||
-      "http://localhost:3000";
+      `http://${defaultHost}:3000`;
     socket = io(socketUrl, {
       transports: ["websocket", "polling"],
       reconnectionAttempts: 20,

@@ -9,10 +9,15 @@ import type {
   EstadoTurno,
 } from "@/types";
 
+const getDefaultHost = () =>
+  typeof window !== "undefined" && window.location.hostname
+    ? window.location.hostname
+    : "localhost";
+
 export const API_BASE_URL =
   (typeof window !== "undefined" && (window as any).__API_BASE_URL__) ||
   (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_API_URL) ||
-  "http://localhost:3000/api/v1";
+  `http://${getDefaultHost()}:3000/api/v1`;
 
 export class ApiError extends Error {
   constructor(

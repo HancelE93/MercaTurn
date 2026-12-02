@@ -11,7 +11,7 @@ export function initWebSocket(httpServer: HttpServer): SocketIOServer {
         if (
           !origin ||
           origin === env.FRONTEND_URL ||
-          /^http:\/\/(localhost|127\.0\.0\.1)(:[0-9]+)?$/.test(origin)
+          /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:[0-9]+)?$/.test(origin)
         ) {
           callback(null, true);
         } else {

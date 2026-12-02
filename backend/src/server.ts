@@ -15,7 +15,7 @@ async function startServer() {
     await prisma.$connect();
     console.log("✅ Conexión a PostgreSQL establecida exitosamente.");
 
-    httpServer.listen(env.PORT, () => {
+    httpServer.listen(env.PORT, "0.0.0.0", () => {
       console.log(`🚀 Servidor backend escuchando en: http://localhost:${env.PORT}`);
       console.log(`📄 Documentación Swagger disponible en: http://localhost:${env.PORT}/api/docs`);
       console.log(`⚡ WebSockets (Socket.IO) inicializado.`);
