@@ -4,6 +4,7 @@
 
 **Plataforma full-stack en tiempo real para la gestión de colas automotrices, diagnósticos técnicos y control operativo por roles.**
 
+[![Live Demo](https://img.shields.io/badge/🚀_Demo_en_Vivo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://merca-turn.vercel.app/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![TanStack Router](https://img.shields.io/badge/TanStack_Start_%26_Router-FF4154?style=for-the-badge&logo=reactrouter&logoColor=white)](https://tanstack.com/router)
