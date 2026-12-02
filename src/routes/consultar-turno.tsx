@@ -8,7 +8,7 @@ import { ProgresoTimeline } from "@/components/turnos/ProgresoTimeline";
 import { DiagnosticoCard } from "@/components/turnos/DiagnosticoCard";
 import { NotificacionesChat } from "@/components/turnos/NotificacionesChat";
 import { CalificacionForm } from "@/components/turnos/CalificacionForm";
-import { api, mapBackendDiagnostico } from "@/services/api";
+import { api, isBackendEnabled, mapBackendDiagnostico } from "@/services/api";
 import type { Turno, Diagnostico } from "@/types";
 import { formatearPlaca, validarPlaca } from "@/utils/validators";
 import { 
@@ -94,7 +94,7 @@ function ConsultarTurnoPage() {
     }
 
     // Fallback/consulta directa al backend PostgreSQL (ej. turnos de días anteriores)
-    if (typeof window !== "undefined") {
+    if (isBackendEnabled()) {
       try {
         const res = await api.turnos.consultar(num, placaOrId.trim());
         setPublicResult(res);

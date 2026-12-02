@@ -12,6 +12,7 @@ import { todayKey } from "@/utils/format";
 import { io, Socket } from "socket.io-client";
 import {
   api,
+  isBackendEnabled,
   mapBackendTurno,
   mapBackendCliente,
   mapBackendMecanico,
@@ -52,7 +53,7 @@ function persist() {
  * y sincroniza el estado local en memoria y en localStorage.
  */
 async function syncWithBackend(): Promise<void> {
-  if (typeof window === "undefined") return;
+  if (!isBackendEnabled()) return;
   if (syncPromise) {
     return syncPromise;
   }
@@ -130,7 +131,7 @@ async function syncWithBackend(): Promise<void> {
  * Conexión Socket.IO con el servidor Node.js/Express
  */
 function initSocket() {
-  if (typeof window === "undefined" || socket) return;
+  if (!isBackendEnabled() || socket) return;
   try {
     const defaultHost =
       typeof window !== "undefined" && window.location.hostname

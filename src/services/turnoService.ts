@@ -4,7 +4,7 @@ import { buildNotificacion } from "./notificationService";
 import { ESTADO_META } from "@/utils/estados";
 import { formatHora, formatNumero, horaHoyIso } from "@/utils/format";
 import { MECANICOS } from "@/data/mecanicos";
-import { api, mapBackendTurno } from "./api";
+import { api, isBackendEnabled, mapBackendTurno } from "./api";
 
 /** Reglas de negocio de turnos conectadas a PostgreSQL */
 export class TurnoError extends Error {}
@@ -91,7 +91,7 @@ export async function crearTurno(input: CrearTurnoInput): Promise<Turno> {
   const placaNorm = input.placa.trim().toUpperCase();
 
   // Si estamos en el navegador, persistir en PostgreSQL
-  if (typeof window !== "undefined") {
+  if (isBackendEnabled()) {
     try {
       const res = await api.turnos.crear({
         tipoIdentificacion: input.tipoIdentificacion.toUpperCase() as "CEDULA" | "PASAPORTE",
@@ -157,7 +157,7 @@ export async function crearTurno(input: CrearTurnoInput): Promise<Turno> {
 }
 
 export async function tomarTurno(turnoId: string, mecanicoId: string): Promise<void> {
-  if (typeof window !== "undefined") {
+  if (isBackendEnabled()) {
     try {
       await api.turnos.tomar(turnoId);
       await turnoStore.syncWithBackend();
@@ -184,7 +184,7 @@ export async function tomarTurno(turnoId: string, mecanicoId: string): Promise<v
 }
 
 export async function cambiarEstado(turnoId: string, mecanicoId: string, estado: EstadoTurno): Promise<void> {
-  if (typeof window !== "undefined") {
+  if (isBackendEnabled()) {
     try {
       if (estado === "LLAMADO") {
         await api.turnos.llamar(turnoId);
@@ -215,7 +215,7 @@ export type DiagnosticoInput = Pick<Diagnostico, "diagnostico" | "observaciones"
 
 /** Múltiples diagnósticos: guarda cada nuevo diagnóstico en PostgreSQL sin sobrescribir los anteriores */
 export async function registrarDiagnostico(turnoId: string, mecanicoId: string, data: DiagnosticoInput): Promise<void> {
-  if (typeof window !== "undefined") {
+  if (isBackendEnabled()) {
     try {
       await api.turnos.agregarDiagnostico(turnoId, {
         descripcion: data.diagnostico,
@@ -258,7 +258,7 @@ export async function registrarDiagnostico(turnoId: string, mecanicoId: string, 
 }
 
 export async function reagendar(turnoId: string, mecanicoId: string, hhmm: string): Promise<void> {
-  if (typeof window !== "undefined") {
+  if (isBackendEnabled()) {
     try {
       await api.turnos.reagendar(turnoId, `Reagendado para las ${hhmm}`);
       await turnoStore.syncWithBackend();
@@ -296,7 +296,7 @@ export async function calificar(turnoId: string, estrellas: number, comentario: 
   const s = turnoStore.getState();
   const t = getTurno(s, turnoId);
 
-  if (typeof window !== "undefined") {
+  if (isBackendEnabled()) {
     try {
       await api.turnos.calificar(turnoId, {
         numeroTurno: t.numero,

@@ -1,5 +1,14 @@
 import type { AuthSession, Rol } from "./types";
-import { api } from "@/services/api";
+import { api, isBackendEnabled } from "@/services/api";
+import { MOCK_CREDENTIALS } from "./credentials.mock";
+
+async function sha256Hex(text: string): Promise<string> {
+  const data = new TextEncoder().encode(text);
+  const hashBuffer = await globalThis.crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 /**
  * Servicio de autenticación conectado directamente al backend PostgreSQL + JWT
@@ -48,8 +57,32 @@ function removeStorage(key: string): void {
 
 class RealAuthService implements AuthService {
   async login(cedula: string, password: string): Promise<AuthSession> {
+    const cedulaClean = cedula.trim();
+
+    if (!isBackendEnabled()) {
+      const hash = await sha256Hex(password);
+      const match = MOCK_CREDENTIALS.find(
+        (c) => c.cedula === cedulaClean && c.passwordHash === hash
+      );
+      if (!match) {
+        throw new AuthError("Cédula o contraseña incorrecta.");
+      }
+      const session: AuthSession = {
+        token: `demo_${match.userId}_${Date.now()}`,
+        user: {
+          id: match.userId,
+          cedula: match.cedula,
+          nombre: match.nombre || "Usuario Demo",
+          rol: match.role || "mecanico",
+        },
+        expiresAt: Date.now() + SESSION_TTL_MS,
+      };
+      setStorage(SESSION_KEY, JSON.stringify(session));
+      return session;
+    }
+
     try {
-      const res = await api.auth.login(cedula.trim(), password);
+      const res = await api.auth.login(cedulaClean, password);
       const rolStr = res.user.rol.toLowerCase() as Rol;
       const session: AuthSession = {
         token: res.accessToken,

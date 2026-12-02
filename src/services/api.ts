@@ -14,6 +14,19 @@ const getDefaultHost = () =>
     ? window.location.hostname
     : "localhost";
 
+export function isBackendEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  const env = typeof import.meta !== "undefined" ? (import.meta as any).env : undefined;
+  if (env?.MODE === "test" || env?.VITE_DEMO_MODE === "true") return false;
+  if (env?.VITE_API_URL) return true;
+  const host = window.location.hostname;
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+  );
+}
+
 export const API_BASE_URL =
   (typeof window !== "undefined" && (window as any).__API_BASE_URL__) ||
   (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_API_URL) ||
